@@ -1,0 +1,244 @@
+cpdef enum Face:
+    FRONT = 0
+    RIGHT = 1
+    BACK = 2
+    LEFT = 3
+    UP = 4
+    DOWN = 5
+
+cpdef enum Mod:
+    NORMAL = 0
+    DOUBLE = 1
+    INVERSE = 2
+
+cdef int edge_cycles[6][4]
+cdef int corner_cycles[6][4]
+cdef bint flip_edges[6]
+cdef bint twist_corners[6]
+cdef int corner_twist_increments[6][4]
+cdef int middle_slice_edges[4]
+
+
+edge_cycles[<int>Face.FRONT] = [0, 4, 8, 5]
+edge_cycles[<int>Face.RIGHT] = [5, 9, 6, 1]
+edge_cycles[<int>Face.BACK]  = [2, 6, 10, 7]
+edge_cycles[<int>Face.LEFT]  = [3, 7, 11, 4]
+edge_cycles[<int>Face.UP]    = [3, 2, 1, 0]
+edge_cycles[<int>Face.DOWN]  = [11, 10, 9, 8]
+
+corner_cycles[<int>Face.FRONT] = [0, 4, 5, 1]
+corner_cycles[<int>Face.RIGHT] = [1, 5, 6, 2]
+corner_cycles[<int>Face.BACK]  = [2, 6, 7, 3]
+corner_cycles[<int>Face.LEFT]  = [3, 7, 4, 0]
+corner_cycles[<int>Face.UP]    = [3, 0, 1, 2]
+corner_cycles[<int>Face.DOWN]  = [6, 5, 4, 7]
+
+flip_edges[<int>Face.FRONT] = 0
+flip_edges[<int>Face.RIGHT] = 0 
+flip_edges[<int>Face.BACK]  = 0
+flip_edges[<int>Face.LEFT]  = 0
+flip_edges[<int>Face.UP]    = 1
+flip_edges[<int>Face.DOWN]  = 1
+
+twist_corners[<int>Face.FRONT] = 1
+twist_corners[<int>Face.RIGHT] = 0
+twist_corners[<int>Face.BACK]  = 1
+twist_corners[<int>Face.LEFT]  = 0
+twist_corners[<int>Face.UP]    = 1
+twist_corners[<int>Face.DOWN]  = 1
+
+
+middle_slice_edges[:] = [0, 2, 8, 5]
+
+
+cdef class Move:
+    cdef Face face
+    cdef Mod mod
+    cdef unsigned char ce[4]
+    cdef unsigned char cc[4]
+    cdef bint flips_edges
+    cdef bint twists_corners
+    cdef unsigned char corner_twist_increments[4]
+
+    def __cinit__(self, Face face, Mod mod):
+        self.face = face
+        self.mod = mod
+
+        self.ce = edge_cycles[<int>face]
+        self.cc = corner_cycles[<int>face]
+        self.flips_edges = flip_edges[<int>face]
+        self.twists_corners = twist_corners[<int>face]    
+
+    cpdef apply_to(self, RCube r):
+
+        #flipping edges
+        cdef unsigned char temp
+
+        
+        if self.mod == Mod.DOUBLE:
+            #no need to flip edges.
+            #or to reorient corners
+
+            #looking at the actual action of a double move on edges, it just flips opposing ones
+
+            
+            temp = r.edge_perm[self.ce[0]]
+            r.edge_perm[self.ce[0]] = r.edge_perm[self.ce[2]]
+            r.edge_perm[self.ce[2]] = temp
+            temp = r.edge_perm[self.ce[1]]
+            r.edge_perm[self.ce[1]] = r.edge_perm[self.ce[3]]
+            r.edge_perm[self.ce[3]] = temp
+
+            #reorienting corners
+            temp = r.corner_perm[self.cc[0]]
+            r.corner_perm[self.cc[0]] = r.corner_perm[self.cc[2]]
+            r.corner_perm[self.cc[2]] = temp
+            temp = r.corner_perm[self.cc[1]]
+            r.corner_perm[self.cc[1]] = r.corner_perm[self.cc[3]]
+            r.corner_perm[self.cc[3]] = temp
+
+            return
+
+
+        if self.mod == Mod.NORMAL:
+            print("Normal move")
+
+
+            #cycle edges
+            temp = r.edge_perm[self.ce[0]]
+            r.edge_perm[self.ce[0]] = r.edge_perm[self.ce[1]]
+            r.edge_perm[self.ce[1]] = r.edge_perm[self.ce[2]]
+            r.edge_perm[self.ce[2]] = r.edge_perm[self.ce[3]]
+            r.edge_perm[self.ce[3]] = temp
+
+            #cycle edge flip
+            temp = r.edge_flip[self.ce[0]]
+            r.edge_flip[self.ce[0]] = r.edge_flip[self.ce[1]]
+            r.edge_flip[self.ce[1]] = r.edge_flip[self.ce[2]]
+            r.edge_flip[self.ce[2]] = r.edge_flip[self.ce[3]]
+            r.edge_flip[self.ce[3]] = temp
+
+            #cycle corners
+            temp = r.corner_perm[self.cc[0]]
+            r.corner_perm[self.cc[0]] = r.corner_perm[self.cc[1]]
+            r.corner_perm[self.cc[1]] = r.corner_perm[self.cc[2]]
+            r.corner_perm[self.cc[2]] = r.corner_perm[self.cc[3]]
+            r.corner_perm[self.cc[3]] = temp
+
+            #cycle corner twist
+            temp = r.corner_twist[self.cc[0]]
+            r.corner_twist[self.cc[0]] = r.corner_twist[self.cc[1]]
+            r.corner_twist[self.cc[1]] = r.corner_twist[self.cc[2]]
+            r.corner_twist[self.cc[2]] = r.corner_twist[self.cc[3]]
+            r.corner_twist[self.cc[3]] = temp
+
+            for i in range(4):
+                print(self.ce[i], end = " ")
+
+        elif self.mod == Mod.INVERSE:
+
+
+            #cycle edges
+            temp = r.edge_perm[self.ce[3]]
+            r.edge_perm[self.ce[3]] = r.edge_perm[self.ce[2]]
+            r.edge_perm[self.ce[2]] = r.edge_perm[self.ce[1]]
+            r.edge_perm[self.ce[1]] = r.edge_perm[self.ce[0]]
+            r.edge_perm[self.ce[0]] = temp
+
+            #cycle edge flip
+            temp = r.edge_flip[self.ce[3]]
+            r.edge_flip[self.ce[3]] = r.edge_flip[self.ce[2]]
+            r.edge_flip[self.ce[2]] = r.edge_flip[self.ce[1]]
+            r.edge_flip[self.ce[1]] = r.edge_flip[self.ce[0]]
+            r.edge_flip[self.ce[0]] = temp
+
+            #cycle corners
+            temp = r.corner_perm[self.cc[3]]
+            r.corner_perm[self.cc[3]] = r.corner_perm[self.cc[2]]
+            r.corner_perm[self.cc[2]] = r.corner_perm[self.cc[1]]
+            r.corner_perm[self.cc[1]] = r.corner_perm[self.cc[0]]
+            r.corner_perm[self.cc[0]] = temp
+
+            #cycle corner twist
+            temp = r.corner_twist[self.cc[3]]
+            r.corner_twist[self.cc[3]] = r.corner_twist[self.cc[2]]
+            r.corner_twist[self.cc[2]] = r.corner_twist[self.cc[1]]
+            r.corner_twist[self.cc[1]] = r.corner_twist[self.cc[0]]
+            r.corner_twist[self.cc[0]] = temp
+
+
+
+        if self.flips_edges:
+            r.edge_flip[self.ce[0]] ^= 1
+            r.edge_flip[self.ce[1]] ^= 1
+            r.edge_flip[self.ce[2]] ^= 1
+            r.edge_flip[self.ce[3]] ^= 1
+
+        if self.twists_corners:
+            
+            r.corner_twist[self.cc[0]] += 1
+            r.corner_twist[self.cc[0]] %= 3
+
+            r.corner_twist[self.cc[1]] += 2
+            r.corner_twist[self.cc[1]] %= 3
+
+            r.corner_twist[self.cc[2]] += 1
+            r.corner_twist[self.cc[2]] %= 3
+
+            r.corner_twist[self.cc[3]] += 2
+            r.corner_twist[self.cc[3]] %= 3
+
+
+cdef class RCube:
+    cdef unsigned char edge_perm[12]
+    cdef unsigned char corner_perm[8]
+    cdef unsigned char edge_flip[12]
+    cdef unsigned char corner_twist[8]
+
+    def __cinit__(self):
+        cdef unsigned char i
+        for i in range(12):
+            self.edge_perm[i] = i
+            self.edge_flip[i] = 0
+        for i in range(8):
+            self.corner_perm[i] = i
+            self.corner_twist[i] = 0
+
+    cpdef apply_move(self, Move m):
+        m.apply_to(self)
+
+    def __repr__(self):
+        edge_perm_list = [self.edge_perm[i] for i in range(12)]
+        edge_flip_list = [self.edge_flip[i] for i in range(12)]
+        corner_perm_list = [self.corner_perm[i] for i in range(8)]
+        corner_twist_list = [self.corner_twist[i] for i in range(8)]
+        return f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
+
+
+
+
+# Create all 18 standard moves
+# F, F2, F', R, R2, R', etc.
+F = Move(Face.FRONT, Mod.NORMAL)
+F2 = Move(Face.FRONT, Mod.DOUBLE)
+Fp = Move(Face.FRONT, Mod.INVERSE)  
+
+R = Move(Face.RIGHT, Mod.NORMAL)
+R2 = Move(Face.RIGHT, Mod.DOUBLE)
+Rp = Move(Face.RIGHT, Mod.INVERSE) 
+
+B = Move(Face.BACK, Mod.NORMAL)
+B2 = Move(Face.BACK, Mod.DOUBLE)
+Bp= Move(Face.BACK, Mod.INVERSE)  
+
+L = Move(Face.LEFT, Mod.NORMAL)
+L2 = Move(Face.LEFT, Mod.DOUBLE)
+Lp = Move(Face.LEFT, Mod.INVERSE)
+
+U = Move(Face.UP, Mod.NORMAL)
+U2 = Move(Face.UP, Mod.DOUBLE)
+Up = Move(Face.UP, Mod.INVERSE)
+
+D = Move(Face.DOWN, Mod.NORMAL)
+D2 = Move(Face.DOWN, Mod.DOUBLE)
+Dp = Move(Face.DOWN, Mod.INVERSE)  
