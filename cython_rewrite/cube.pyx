@@ -1,3 +1,6 @@
+from math import comb as combinations
+
+
 cpdef enum Face:
     FRONT = 0
     RIGHT = 1
@@ -11,6 +14,9 @@ cpdef enum Mod:
     DOUBLE = 1
     INVERSE = 2
 
+
+
+
 cdef int edge_cycles[6][4]
 cdef int corner_cycles[6][4]
 cdef bint flip_edges[6]
@@ -19,19 +25,77 @@ cdef int corner_twist_increments[6][4]
 cdef int middle_slice_edges[4]
 
 
-edge_cycles[<int>Face.FRONT] = [0, 4, 8, 5]
-edge_cycles[<int>Face.RIGHT] = [5, 9, 6, 1]
-edge_cycles[<int>Face.BACK]  = [2, 6, 10, 7]
-edge_cycles[<int>Face.LEFT]  = [3, 7, 11, 4]
-edge_cycles[<int>Face.UP]    = [3, 2, 1, 0]
-edge_cycles[<int>Face.DOWN]  = [11, 10, 9, 8]
+# Face.FRONT (index 0)
+edge_cycles[<int>Face.FRONT][0] = 0
+edge_cycles[<int>Face.FRONT][1] = 4
+edge_cycles[<int>Face.FRONT][2] = 8
+edge_cycles[<int>Face.FRONT][3] = 5
 
-corner_cycles[<int>Face.FRONT] = [0, 4, 5, 1]
-corner_cycles[<int>Face.RIGHT] = [1, 5, 6, 2]
-corner_cycles[<int>Face.BACK]  = [2, 6, 7, 3]
-corner_cycles[<int>Face.LEFT]  = [3, 7, 4, 0]
-corner_cycles[<int>Face.UP]    = [3, 0, 1, 2]
-corner_cycles[<int>Face.DOWN]  = [6, 5, 4, 7]
+# Face.RIGHT (index 1)
+edge_cycles[<int>Face.RIGHT][0] = 5
+edge_cycles[<int>Face.RIGHT][1] = 9
+edge_cycles[<int>Face.RIGHT][2] = 6
+edge_cycles[<int>Face.RIGHT][3] = 1
+
+# Face.BACK (index 2)
+edge_cycles[<int>Face.BACK][0] = 2
+edge_cycles[<int>Face.BACK][1] = 6
+edge_cycles[<int>Face.BACK][2] = 10
+edge_cycles[<int>Face.BACK][3] = 7
+
+# Face.LEFT (index 3)
+edge_cycles[<int>Face.LEFT][0] = 3
+edge_cycles[<int>Face.LEFT][1] = 7
+edge_cycles[<int>Face.LEFT][2] = 11
+edge_cycles[<int>Face.LEFT][3] = 4
+
+# Face.UP (index 4)
+edge_cycles[<int>Face.UP][0] = 3
+edge_cycles[<int>Face.UP][1] = 2
+edge_cycles[<int>Face.UP][2] = 1
+edge_cycles[<int>Face.UP][3] = 0
+
+# Face.DOWN (index 5)
+edge_cycles[<int>Face.DOWN][0] = 11
+edge_cycles[<int>Face.DOWN][1] = 10
+edge_cycles[<int>Face.DOWN][2] = 9
+edge_cycles[<int>Face.DOWN][3] = 8
+
+# Face.FRONT (index 0)
+corner_cycles[<int>Face.FRONT][0] = 0
+corner_cycles[<int>Face.FRONT][1] = 4
+corner_cycles[<int>Face.FRONT][2] = 5
+corner_cycles[<int>Face.FRONT][3] = 1
+
+# Face.RIGHT (index 1)
+corner_cycles[<int>Face.RIGHT][0] = 1
+corner_cycles[<int>Face.RIGHT][1] = 5
+corner_cycles[<int>Face.RIGHT][2] = 6
+corner_cycles[<int>Face.RIGHT][3] = 2
+
+# Face.BACK (index 2)
+corner_cycles[<int>Face.BACK][0] = 2
+corner_cycles[<int>Face.BACK][1] = 6
+corner_cycles[<int>Face.BACK][2] = 7
+corner_cycles[<int>Face.BACK][3] = 3
+
+# Face.LEFT (index 3)
+corner_cycles[<int>Face.LEFT][0] = 3
+corner_cycles[<int>Face.LEFT][1] = 7
+corner_cycles[<int>Face.LEFT][2] = 4
+corner_cycles[<int>Face.LEFT][3] = 0
+
+# Face.UP (index 4)
+corner_cycles[<int>Face.UP][0] = 3
+corner_cycles[<int>Face.UP][1] = 0
+corner_cycles[<int>Face.UP][2] = 1
+corner_cycles[<int>Face.UP][3] = 2
+
+# Face.DOWN (index 5)
+corner_cycles[<int>Face.DOWN][0] = 6
+corner_cycles[<int>Face.DOWN][1] = 5
+corner_cycles[<int>Face.DOWN][2] = 4
+corner_cycles[<int>Face.DOWN][3] = 7
 
 flip_edges[<int>Face.FRONT] = 0
 flip_edges[<int>Face.RIGHT] = 0 
@@ -50,7 +114,6 @@ twist_corners[<int>Face.DOWN]  = 1
 
 middle_slice_edges[:] = [0, 2, 8, 5]
 
-
 cdef class Move:
     cdef Face face
     cdef Mod mod
@@ -64,8 +127,16 @@ cdef class Move:
         self.face = face
         self.mod = mod
 
-        self.ce = edge_cycles[<int>face]
-        self.cc = corner_cycles[<int>face]
+        self.ce[0] = edge_cycles[<int>face][0]
+        self.ce[1] = edge_cycles[<int>face][1]
+        self.ce[2] = edge_cycles[<int>face][2]
+        self.ce[3] = edge_cycles[<int>face][3]
+
+        self.cc[0] = corner_cycles[<int>face][0]
+        self.cc[1] = corner_cycles[<int>face][1]
+        self.cc[2] = corner_cycles[<int>face][2]
+        self.cc[3] = corner_cycles[<int>face][3]
+
         self.flips_edges = flip_edges[<int>face]
         self.twists_corners = twist_corners[<int>face]    
 
@@ -101,8 +172,6 @@ cdef class Move:
 
 
         if self.mod == Mod.NORMAL:
-            print("Normal move")
-
 
             #cycle edges
             temp = r.edge_perm[self.ce[0]]
@@ -131,9 +200,6 @@ cdef class Move:
             r.corner_twist[self.cc[1]] = r.corner_twist[self.cc[2]]
             r.corner_twist[self.cc[2]] = r.corner_twist[self.cc[3]]
             r.corner_twist[self.cc[3]] = temp
-
-            for i in range(4):
-                print(self.ce[i], end = " ")
 
         elif self.mod == Mod.INVERSE:
 
@@ -207,12 +273,30 @@ cdef class RCube:
     cpdef apply_move(self, Move m):
         m.apply_to(self)
 
+    def apply_moves(self, *args):
+        for i in args:
+            self.apply_move(i)
+
     def __repr__(self):
         edge_perm_list = [self.edge_perm[i] for i in range(12)]
         edge_flip_list = [self.edge_flip[i] for i in range(12)]
         corner_perm_list = [self.corner_perm[i] for i in range(8)]
         corner_twist_list = [self.corner_twist[i] for i in range(8)]
         return f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
+
+    
+
+cpdef duplicate_cube(RCube r):
+    cdef RCube res = RCube()
+    res.edge_perm = r.edge_perm[:]
+    res.edge_flip = r.edge_flip[:]
+    res.corner_perm = r.corner_perm[:]
+    res.corner_twist = r.corner_twist[:]
+    return res
+
+
+
+
 
 
 
@@ -242,3 +326,38 @@ Up = Move(Face.UP, Mod.INVERSE)
 D = Move(Face.DOWN, Mod.NORMAL)
 D2 = Move(Face.DOWN, Mod.DOUBLE)
 Dp = Move(Face.DOWN, Mod.INVERSE)  
+
+
+
+
+
+cpdef get_inverse(Move m):
+    if m.mod == Mod.DOUBLE:
+        return m
+    if m == F:
+        return Fp
+    if m == R:
+        return Rp
+    if m == B:
+        return Bp
+    if m == L:
+        return Lp
+    if m == U:
+        return Up
+    if m == D:
+        return Dp
+
+    if m == Fp:
+        return F
+    if m == Rp:
+        return R
+    if m == Bp:
+        return B
+    if m == Lp:
+        return L
+    if m == Up:
+        return U
+    if m == Dp:
+        return D
+
+

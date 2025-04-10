@@ -1,7 +1,7 @@
 from enum import Enum
-from utils import cycle
+from utils import  cycle
 from cube_constants import Face, Mod, edge_cycles, flip_edges, corner_cycles, corner_twist_increments
-
+import numpy as np
 
 
 class Move:
@@ -58,10 +58,10 @@ class RCube:
     ##the 
 
     def __init__(self):
-        self.edge_ori : list = [0 for i in range(12)]
-        self.corner_ori : list = [0 for i in range(8)]
-        self.edge_perm : list = list(range(12))
-        self.corner_perm : list = list(range(8))
+        self.edge_ori : np.array = np.array([0 for i in range(12)])
+        self.corner_ori : np.array = np.array([0 for i in range(8)])
+        self.edge_perm : np.array = np.array(range(12))
+        self.corner_perm : np.array = np.array(range(8))
 
     def is_solved(self):
         pass
@@ -114,7 +114,6 @@ def inverse(m : Move):
 
 if __name__ == "__main__":
     c = RCube()
-    c.apply_moves(F, D, R2, Lp)
+    c.apply_moves(R,U,Rp,Up)
 
-    from stage_util import get_stage_coord, Stage
-    get_stage_coord(Stage.TWO, c)
+    print(c)

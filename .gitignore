@@ -1,1 +1,7 @@
 *.pyc
+*.pyd
+*.exp
+/build
+*.lib
+/cython_rewrite/build
+*.c
