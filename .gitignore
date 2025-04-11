@@ -5,3 +5,5 @@
 *.lib
 /cython_rewrite/build
 *.c
+cython_rewrite/.vscode/settings.json
+cython_rewrite/.vscode/tasks.json
