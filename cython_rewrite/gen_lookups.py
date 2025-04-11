@@ -2,16 +2,46 @@
 #the tables that tell us how each move changes the coordinates of the cube
 
 from coord_util import get_coord, Coord
-from cube import RCube, moves_flat, duplicate_cube, get_inverse, get_face, get_mod, F,R,B,L,U,D
+from cube import RCube, moves_flat, duplicate_cube, get_inverse, get_face, get_mod, F,R,B,L,U,D, Fp,Rp,Bp,Lp,Up,Dp, F2,R2,B2,L2,U2,D2
 import numpy as np
 from random import randint
 
-MAX_MS, MAX_CT, MAX_EF = 495, 2187, 2048
+MAX_MS, MAX_CT, MAX_EF, MAX_CP = 495, 2187, 2048, 40320
 
 
 lookup_ms = np.full((MAX_MS, 6, 3),65535, dtype=np.uint16)
 lookup_ef = np.full((MAX_EF, 6, 3),65535, dtype=np.uint16)
 lookup_ct = np.full((MAX_CT, 6, 3),65535, dtype=np.uint16)
+
+
+def gen_lookup(moves, coord_id, lookup):
+
+    states_by_depth = [[RCube()]]
+    while 65535 in lookup:
+        curr_level = []
+        for cube in states_by_depth[-1]:
+            coord = get_coord(cube, coord_id)
+            for move in moves:
+                i,j = get_face(move), get_mod(move)
+
+                if lookup[coord, i,j] == 65535:
+                    cube.apply_move(move)
+                    lookup[coord, i, j] = get_coord(cube, coord_id)
+                    curr_level.append(duplicate_cube(cube))
+                    cube.apply_move(get_inverse(move))
+        
+        states_by_depth.append(curr_level)
+
+        found = len(curr_level)
+        print(f"    found {found} elements at depth {len(states_by_depth)}")
+        if found == 0:
+            break
+    if 65535 in lookup:
+        print(f"only {np.count_nonzero(lookup == 65535)} elements filled in")
+
+
+    
+
 
 #note: this might be the worst way to do this but it takes so little time that it doesnt matter
 def gen_lookups():
@@ -85,6 +115,9 @@ def gen_lookups():
     if 65535 in lookup_ct:
         print("err in ct")
 
+
+    
+
 import numpy as np
 
 # Assuming you already have these numpy arrays defined:
@@ -122,7 +155,7 @@ def save_lookup_array(array, filename):
     flattened.tofile(filename)
     
     print(f"Saved lookup table to {filename}, size: {flattened.size} elements, states: {flattened.size/18}, {flattened.nbytes} bytes")
-
+"""
 gen_lookups()
 
 # Save all three lookup tables
@@ -130,7 +163,20 @@ save_lookup_array(lookup_ef, "ef_lookup")
 save_lookup_array(lookup_ct, "ct_lookup")
 save_lookup_array(lookup_ms, "ms_lookup")
 
+"""
+lookup_cp = np.full((MAX_CP,6,3),65535, dtype=np.uint16)
+lookup_ep = np.full((MAX_CP,6,3),65535, dtype=np.uint16)
 
+#gen_lookup([L,R,Lp,Rp,D2,F2,B2], Coord.EPM, lookup_ep)
+#gen_lookup([L,R,Lp,Rp,D2,F2,B2], Coord.CP, lookup_cp)
+#save_lookup_array(lookup_cp, "cp_lookup")
+#save_lookup_array(lookup_ep, "ep_lookup")
+
+
+a = RCube()
+print(get_coord(a, Coord.CP), get_coord(a,Coord.EPM))
+
+"""
 a = RCube()
 print(get_coord(a, Coord.MS))
 print(lookup_ms[get_coord(a, Coord.MS),1,0])
@@ -140,6 +186,9 @@ for i,move in enumerate([F,R,B,L,U,D]):
     print(lookup_ms[get_coord(a, Coord.MS),i,0],end = " ")
     a.apply_move(move)
     print(get_coord(a, Coord.MS))
+
+"""
+
     
 
 

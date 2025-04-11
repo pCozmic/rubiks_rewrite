@@ -15,3 +15,4 @@ cython_rewrite/ef_lookup
 cython_rewrite/ct_lookup
 cython_rewrite/stage_onetwo/stage12.exe
 cython_rewrite/stage_onetwo/stage12
+*.exe

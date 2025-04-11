@@ -4,6 +4,7 @@ from math import factorial
 cdef int MAX_MS = 495
 cdef int MAX_CT = 2187
 cdef int MAX_EF = 2048
+cdef int MAX_CP = 40320
 from libc.stdint cimport int64_t
 
 
@@ -24,6 +25,24 @@ cpdef long long int get_coord(RCube r, Coord c):
         return rank_permutation_8(r.corner_perm)
     elif c == Coord.EPB:
         return get_EPB_coord(r)
+    elif c == Coord.EPM:
+        return get_EPM_coord(r)
+    elif c == Coord.CPEPM:
+        return get_CPEPM_coord(r)
+    elif c == Coord.MSP:
+        pass#return get_MSP_coord(r)
+
+#todo remove
+cpdef int is_ms_good(RCube r):
+    if r.edge_perm[0] != 0:
+        return False
+    if r.edge_perm[2] != 2:
+        return False
+    if r.edge_perm[8] != 8:
+        return False
+    if r.edge_perm[10] != 10:
+        return False
+    return True
 
 cdef int get_EF_coord(RCube r):
     cdef int res = 0
@@ -99,6 +118,36 @@ cdef int get_EPB_coord(RCube r):
 
     return rank_permutation_7(new_edge_perm)
 
+cdef int get_EPM_coord(RCube r):
+    #basically we assume that edges in middle_slice_edges are fixed in their position and we return the permutation of the remaining 7 edges
+    cdef unsigned char[8] new_edge_perm
+    j = 0
+    for i in range(12):
+
+        if r.edge_perm[i] == middle_slice_edges[0] or r.edge_perm[i] == middle_slice_edges[1] or r.edge_perm[i] == middle_slice_edges[2] or r.edge_perm[i] == middle_slice_edges[3]:
+            j += 1
+        else:
+            offset = r.edge_perm[i]
+            if r.edge_perm[i] == 1:
+                offset -= 1
+            elif 3 <= r.edge_perm[i] <= 7:
+                offset -= 2
+            elif r.edge_perm[i] == 9:
+                offset -= 3
+            elif r.edge_perm[i] == 11:
+                offset -= 4
+
+            
+            new_edge_perm[i-j] = offset
+
+    return rank_permutation_8(new_edge_perm)
+
+cdef long long int get_CPEPM_coord(RCube r):
+    cdef long long int cp = get_coord(r, Coord.CP)
+    cdef long long int epm = get_EPM_coord(r)
+
+    return epm * MAX_CP + cp
+
 
 cdef int combination_to_index(unsigned char combo[4]):
    
@@ -161,6 +210,32 @@ cdef unsigned int rank_permutation_8(const  unsigned char[8] perm):
         
         smaller = 0
         for j in range(8):
+            if used[j] == 0:
+                if j < perm[i]:
+                    smaller += 1
+                elif j == perm[i]:
+                    used[j] = 1
+                    break
+        
+        rank += smaller * fact
+    
+    return rank
+
+cdef unsigned int rank_permutation_4(const  unsigned char[4] perm):
+    cdef unsigned int rank = 0
+    cdef unsigned int fact
+    cdef int i, j
+    cdef unsigned char used[4]
+    cdef int smaller
+    
+    for i in range(4):
+        used[i] = 0
+    
+    for i in range(4):
+        fact = factorial(4 - i - 1)
+        
+        smaller = 0
+        for j in range(4):
             if used[j] == 0:
                 if j < perm[i]:
                     smaller += 1
