@@ -8,10 +8,11 @@
 struct State{
     unsigned short epm;
     unsigned short cp;
+    unsigned short msp;
 
 
-    State(unsigned short e, unsigned short c) : epm(e), cp(c) {};
-    State() : epm(0), cp(0) {};
+    State(unsigned short e, unsigned short c, unsigned short m) : epm(e), cp(c), msp(m){};
+    State() : epm(0), cp(0), msp(0) {};
 };
 struct Move{
     unsigned short face;
@@ -23,9 +24,12 @@ struct Move{
 
 const size_t MAX_EPM = 40320;
 const size_t MAX_CP = 40320;
+const size_t MAX_MSP = 24;
+const size_t MAX_MSPHALF = 12;
 
 unsigned short epm_lookup[MAX_EPM][6][3];
 unsigned short cp_lookup[MAX_CP][6][3];
+unsigned short msp_lookup[MAX_MSP][6][3];
 
 bool loadLookupFile(const std::string& filename, uint16_t lookup[][6][3], int MAX_COORD);
 void writeDistancesToFile(const std::vector<uint8_t>& distances, const std::string& filename);
@@ -35,7 +39,7 @@ void apply_inverse(State* s, Move* m);
 size_t state_to_index(State* m);
 State index_to_state(size_t index);
 
-const size_t size = static_cast<size_t>(MAX_EPM) * static_cast<size_t>(MAX_CP);
+const size_t size = static_cast<size_t>(MAX_EPM) * static_cast<size_t>(MAX_CP) * MAX_MSPHALF; 
 std::vector<uint8_t> found;
 
 
@@ -52,21 +56,12 @@ int main() {
         std::cerr << "Failed to load cpm_lookup" << std::endl;
         return 1;
     }
-
-    try {
-        found.resize(size*24, 255); // Allocate
-
-
-
-    } catch (const std::bad_alloc& e) {
-        std::cout << "Memory allocation failed: " << e.what() << std::endl;
-        return 1;
-    } catch (const std::length_error& e) {
-         std::cout << "Vector size error: " << e.what() << std::endl;
+    if (!loadLookupFile("msp_lookup", msp_lookup, MAX_MSP)) {
+        std::cerr << "Failed to load cpm_lookup" << std::endl;
         return 1;
     }
 
-    found.clear();
+
     
 
 
@@ -91,7 +86,7 @@ int main() {
     }
 
     try {
-        found.resize(size, 255); // Allocate
+        found.resize(size, 255); // *12 because the last factor isnt really 24
 
 
 
@@ -109,11 +104,7 @@ int main() {
     found[state_to_index(&solved)] = 0;
     int states_added(1);
     int depth(0);
-    size_t estimate_size(0);
     long counter(0);
-
-    std::vector<State> new_states;
-
 
     while (states_added != 0){
         states_added = 0;
@@ -174,6 +165,7 @@ int main() {
 void apply_move(State* s, Move* m){
     s->epm = epm_lookup[s->epm][m->face][m->mod];
     s->cp = cp_lookup[s->cp][m->face][m->mod];
+    s->msp = msp_lookup[s->msp][m->face][m->mod];
 }
 void apply_inverse(State* s, Move* m){
     size_t new_mod(1);
@@ -182,13 +174,26 @@ void apply_inverse(State* s, Move* m){
 
     s->epm = epm_lookup[s->epm][m->face][new_mod];
     s->cp = cp_lookup[s->cp][m->face][new_mod];
+    s->msp = msp_lookup[s->msp][m->face][new_mod];
 }
 size_t state_to_index(State* m){
-    return m->epm * MAX_CP  + m->cp;
+
+    return m->epm * MAX_CP * MAX_MSPHALF + m->cp * MAX_MSPHALF + m->msp / 2;
 
 }
 State index_to_state(size_t index){
-    return State(index % MAX_CP, index / MAX_CP);
+    unsigned short new_msp = index % MAX_MSPHALF;
+    index /= MAX_MSPHALF;
+    unsigned short new_cp = index % MAX_CP;
+    unsigned short new_epm = index / MAX_CP;
+
+    if (new_cp % 2 == new_epm % 2){
+        new_msp = 2*new_msp;
+    }
+    else{
+        new_msp = 2*new_msp +1;
+    }
+    return State(new_epm, new_cp, new_msp);
 }
 
 bool loadLookupFile(const std::string& filename, uint16_t lookup[][6][3], int MAX_COORD) {

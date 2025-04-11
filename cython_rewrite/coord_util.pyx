@@ -30,7 +30,7 @@ cpdef long long int get_coord(RCube r, Coord c):
     elif c == Coord.CPEPM:
         return get_CPEPM_coord(r)
     elif c == Coord.MSP:
-        pass#return get_MSP_coord(r)
+        return get_MSP_coord(r)
 
 #todo remove
 cpdef int is_ms_good(RCube r):
@@ -117,6 +117,36 @@ cdef int get_EPB_coord(RCube r):
     
 
     return rank_permutation_7(new_edge_perm)
+
+
+cdef int get_MSP_coord(RCube r):
+    #basically we assume that edges 1,3,4,5,6,7,9,11 are fixed in their position and we return the permutation of the remaining 4 edges
+    cdef unsigned char[4] new_edge_perm
+    j = 0
+    for i in range(12):
+
+        if r.edge_perm[i] == 1 or r.edge_perm[i] == 3 or r.edge_perm[i] == 4 or r.edge_perm[i] == 5 or r.edge_perm[i] == 6 or r.edge_perm[i] == 7 or r.edge_perm[i] == 9 or r.edge_perm[i] == 11:
+            j += 1
+        else:
+            offset = r.edge_perm[i]
+            if r.edge_perm[i] == 0:
+                offset -= 0
+            elif r.edge_perm[i] == 2:
+                offset -= 1
+            elif  r.edge_perm[i] == 8:
+                offset -= 6
+            elif r.edge_perm[i] == 10:
+                offset -= 7
+
+            
+            new_edge_perm[i-j] = offset
+
+        
+    
+    """for i in range(4):
+        print(new_edge_perm[i], end = " ")
+    print()"""
+    return rank_permutation_4(new_edge_perm)
 
 cdef int get_EPM_coord(RCube r):
     #basically we assume that edges in middle_slice_edges are fixed in their position and we return the permutation of the remaining 7 edges
