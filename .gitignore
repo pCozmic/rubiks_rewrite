@@ -7,3 +7,11 @@
 *.c
 cython_rewrite/.vscode/settings.json
 cython_rewrite/.vscode/tasks.json
+cython_rewrite/stage_onetwo/ct_lookup
+cython_rewrite/stage_onetwo/ef_lookup
+cython_rewrite/stage_onetwo/ms_lookup
+cython_rewrite/ms_lookup
+cython_rewrite/ef_lookup
+cython_rewrite/ct_lookup
+cython_rewrite/stage_onetwo/stage12.exe
+cython_rewrite/stage_onetwo/stage12

@@ -9,6 +9,11 @@ extensions = [
         name="cube",  # Import name in Python
         sources=["cube.pyx"],  # The .pxd file is automatically included
     ),
+    Extension(
+        name="coord_util",  # Import name in Python
+        sources=["coord_util.pyx"],  # The .pxd file is automatically included
+    ),
+    
    
 ]
 
