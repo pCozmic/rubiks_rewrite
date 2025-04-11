@@ -1,4 +1,5 @@
 from math import comb as combinations
+from math import factorial
 
 cdef int MAX_MS = 495
 cdef int MAX_CT = 2187
@@ -17,7 +18,12 @@ cpdef long long int get_coord(RCube r, Coord c):
         return get_ONETWO_coord(r)
     elif c == Coord.TWO:
         return get_TWO_coord(r)
-
+    elif c == Coord.EP:
+        return rank_permutation_12(r.edge_perm)
+    elif c == Coord.CP:
+        return rank_permutation_8(r.corner_perm)
+    elif c == Coord.EPB:
+        return get_EPB_coord(r)
 
 cdef int get_EF_coord(RCube r):
     cdef int res = 0
@@ -68,6 +74,31 @@ cdef int get_CT_coord(RCube r):
         res += r.corner_twist[i] * (3 ** i)
     return res
 
+cdef int get_EPB_coord(RCube r):
+    #basically we assume that edges 0,3,2,4,7 are fixed in their position and we return the permutation of the remaining 7 edges
+    cdef unsigned char[7] new_edge_perm
+    j = 0
+    for i in range(12):
+
+        if r.edge_perm[i] == 0 or r.edge_perm[i] == 3 or r.edge_perm[i] == 2 or r.edge_perm[i] == 4 or r.edge_perm[i] == 7:
+            j += 1
+        else:
+            offset = r.edge_perm[i]
+            if r.edge_perm[i] == 1:
+                offset -= 1
+            elif r.edge_perm[i] == 5 or r.edge_perm[i] == 6:
+                offset -= 4
+            elif r.edge_perm[i] > 7:
+                offset -= 5
+
+            
+            new_edge_perm[i-j] = offset
+
+        
+    
+
+    return rank_permutation_7(new_edge_perm)
+
 
 cdef int combination_to_index(unsigned char combo[4]):
    
@@ -85,3 +116,84 @@ cdef int combination_to_index(unsigned char combo[4]):
     index += combinations(c0, 1)
 
     return index
+
+cdef unsigned int rank_permutation_12(const unsigned char[12] perm):
+    cdef unsigned int rank = 0
+    cdef unsigned int fact
+    cdef int i, j
+    cdef unsigned char used[12]  # Fixed-size array on the stack
+    cdef int smaller
+    
+    # Initialize used array
+    for i in range(12):
+        used[i] = 0
+    
+    # Calculate rank
+    for i in range(12):
+        fact = factorial(12 - i - 1)
+        
+        # Count smaller elements
+        smaller = 0
+        for j in range(12):
+            if used[j] == 0:
+                if j < perm[i]:
+                    smaller += 1
+                elif j == perm[i]:
+                    used[j] = 1
+                    break
+        
+        rank += smaller * fact
+    
+    return rank
+
+cdef unsigned int rank_permutation_8(const  unsigned char[8] perm):
+    cdef unsigned int rank = 0
+    cdef unsigned int fact
+    cdef int i, j
+    cdef unsigned char used[8]
+    cdef int smaller
+    
+    for i in range(8):
+        used[i] = 0
+    
+    for i in range(8):
+        fact = factorial(8 - i - 1)
+        
+        smaller = 0
+        for j in range(8):
+            if used[j] == 0:
+                if j < perm[i]:
+                    smaller += 1
+                elif j == perm[i]:
+                    used[j] = 1
+                    break
+        
+        rank += smaller * fact
+    
+    return rank
+
+cdef unsigned int rank_permutation_7(const  unsigned char[7] perm):
+    cdef unsigned int rank = 0
+    cdef unsigned int fact
+    cdef int i, j
+    cdef unsigned char used[7]
+    cdef int smaller
+    
+    for i in range(7):
+        used[i] = 0
+    
+    for i in range(7):
+        fact = factorial(7 - i - 1)
+        
+        smaller = 0
+        for j in range(7):
+            if used[j] == 0:
+                if j < perm[i]:
+                    smaller += 1
+                elif j == perm[i]:
+                    used[j] = 1
+                    break
+        
+        rank += smaller * fact
+    
+    return rank

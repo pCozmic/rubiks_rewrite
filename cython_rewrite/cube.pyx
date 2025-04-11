@@ -138,13 +138,29 @@ cdef class Move:
             r.edge_perm[self.ce[1]] = r.edge_perm[self.ce[3]]
             r.edge_perm[self.ce[3]] = temp
 
-            #reorienting corners
+            #permuting corners
             temp = r.corner_perm[self.cc[0]]
             r.corner_perm[self.cc[0]] = r.corner_perm[self.cc[2]]
             r.corner_perm[self.cc[2]] = temp
             temp = r.corner_perm[self.cc[1]]
             r.corner_perm[self.cc[1]] = r.corner_perm[self.cc[3]]
             r.corner_perm[self.cc[3]] = temp
+
+            #permuting edge flip
+            temp = r.edge_flip[self.ce[0]]
+            r.edge_flip[self.ce[0]] = r.edge_flip[self.ce[2]]
+            r.edge_flip[self.ce[2]] = temp
+            temp = r.edge_flip[self.ce[1]]
+            r.edge_flip[self.ce[1]] = r.edge_flip[self.ce[3]]
+            r.edge_flip[self.ce[3]] = temp
+
+            #permuting corner twist
+            temp = r.corner_twist[self.cc[0]]
+            r.corner_twist[self.cc[0]] = r.corner_twist[self.cc[2]]
+            r.corner_twist[self.cc[2]] = temp
+            temp = r.corner_twist[self.cc[1]]
+            r.corner_twist[self.cc[1]] = r.corner_twist[self.cc[3]]
+            r.corner_twist[self.cc[3]] = temp
 
             return
 
@@ -337,8 +353,21 @@ cdef class RCube:
         corner_perm_list = [self.corner_perm[i] for i in range(8)]
         corner_twist_list = [self.corner_twist[i] for i in range(8)]
         return f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
-        
     
+    def __eq__(self, other):
+        for i in range(12):
+            if self.edge_perm[i] != other.edge_perm[i]:
+                return False
+            if self.edge_flip[i] != other.edge_flip[i]:
+                return False
+        for i in range(8):
+            if self.corner_perm[i] != other.corner_perm[i]:
+                return False
+            if self.corner_twist[i] != other.corner_twist[i]:
+                return False
+        return True
+
+
 
 cpdef duplicate_cube(RCube r):
     cdef RCube res = RCube()
