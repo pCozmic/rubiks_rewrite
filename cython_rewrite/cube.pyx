@@ -1,22 +1,3 @@
-from math import comb as combinations
-
-
-cpdef enum Face:
-    FRONT = 0
-    RIGHT = 1
-    BACK = 2
-    LEFT = 3
-    UP = 4
-    DOWN = 5
-
-cpdef enum Mod:
-    NORMAL = 0
-    DOUBLE = 1
-    INVERSE = 2
-
-
-
-
 cdef int edge_cycles[6][4]
 cdef int corner_cycles[6][4]
 cdef bint flip_edges[6]
@@ -112,16 +93,10 @@ twist_corners[<int>Face.UP]    = 1
 twist_corners[<int>Face.DOWN]  = 1
 
 
-middle_slice_edges[:] = [0, 2, 8, 5]
+middle_slice_edges[:] = [0, 2, 8, 10]
 
 cdef class Move:
-    cdef Face face
-    cdef Mod mod
-    cdef unsigned char ce[4]
-    cdef unsigned char cc[4]
-    cdef bint flips_edges
-    cdef bint twists_corners
-    cdef unsigned char corner_twist_increments[4]
+ 
 
     def __cinit__(self, Face face, Mod mod):
         self.face = face
@@ -139,6 +114,9 @@ cdef class Move:
 
         self.flips_edges = flip_edges[<int>face]
         self.twists_corners = twist_corners[<int>face]    
+
+    def __repr__(self):
+        return str(self.face) + str(self.mod)
 
     cpdef apply_to(self, RCube r):
 
@@ -256,10 +234,7 @@ cdef class Move:
 
 
 cdef class RCube:
-    cdef unsigned char edge_perm[12]
-    cdef unsigned char corner_perm[8]
-    cdef unsigned char edge_flip[12]
-    cdef unsigned char corner_twist[8]
+
 
     def __cinit__(self):
         cdef unsigned char i
@@ -328,6 +303,13 @@ D2 = Move(Face.DOWN, Mod.DOUBLE)
 Dp = Move(Face.DOWN, Mod.INVERSE)  
 
 
+cpdef unsigned short get_face(Move m):
+    return m.face
+
+cpdef unsigned short get_mod(Move m):
+    return m.mod
+
+
 
 
 
@@ -361,3 +343,5 @@ cpdef get_inverse(Move m):
         return D
 
 
+moves = [[F,R,B,L,U,D],[F2,R2,B2,L2,U2,D2],[Fp,Rp,Bp,Lp,Up,Dp]]
+moves_flat = [F,R,B,L,U,D,F2,R2,B2,L2,U2,D2,Fp,Rp,Bp,Lp,Up,Dp]
