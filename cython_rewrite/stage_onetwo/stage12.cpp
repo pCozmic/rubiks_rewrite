@@ -64,9 +64,9 @@ int main() {
 
     //we have successfully loaded out lookup tables.
     std::vector<Move> moves;
-    for(unsigned short mod = 1; mod < 4; mod ++){
+    for(unsigned short mod = 0; mod < 3; mod ++){
         for(unsigned short face = 0; face < 6; face ++){
-            if(face != 4){moves.emplace_back(face, mod%3);}
+            if(face != 4 && mod != 1){moves.emplace_back(face, mod);}
             
         }
     }

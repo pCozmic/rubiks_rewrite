@@ -9,7 +9,7 @@ cpdef enum Coord:
 
 
 
-cpdef int get_coord(RCube r, Coord c)
+cpdef long long int get_coord(RCube r, Coord c)
 
 
 

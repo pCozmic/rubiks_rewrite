@@ -6,7 +6,7 @@ cdef int MAX_EF = 2048
 from libc.stdint cimport int64_t
 
 
-cpdef int get_coord(RCube r, Coord c):
+cpdef long long int get_coord(RCube r, Coord c):
     if c == Coord.EF:
         return get_EF_coord(r)
     elif c == Coord.MS:
