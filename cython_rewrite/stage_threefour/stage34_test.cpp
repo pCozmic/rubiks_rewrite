@@ -102,7 +102,7 @@ int main() {
     State solved;
     
     found[state_to_index(&solved)] = 0;
-    int states_added(1);
+    long int states_added(1);
     int depth(0);
     long counter(0);
 

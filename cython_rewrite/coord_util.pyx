@@ -5,6 +5,7 @@ cdef int MAX_MS = 495
 cdef int MAX_CT = 2187
 cdef int MAX_EF = 2048
 cdef int MAX_CP = 40320
+cdef int MAX_MSPHALF = 12
 from libc.stdint cimport int64_t
 
 
@@ -31,6 +32,8 @@ cpdef long long int get_coord(RCube r, Coord c):
         return get_CPEPM_coord(r)
     elif c == Coord.MSP:
         return get_MSP_coord(r)
+    elif c == Coord.THREEFOUR:
+        return get_THREEFOUR_coord(r)
 
 #todo remove
 cpdef int is_ms_good(RCube r):
@@ -177,6 +180,9 @@ cdef long long int get_CPEPM_coord(RCube r):
     cdef long long int epm = get_EPM_coord(r)
 
     return epm * MAX_CP + cp
+cdef long long int get_THREEFOUR_coord(RCube r):
+
+    return get_EPM_coord(r) * MAX_CP * MAX_MSPHALF + r.get_coord(Coord.CP) * MAX_MSPHALF + get_MSP_coord(r) / 2
 
 
 cdef int combination_to_index(unsigned char combo[4]):
