@@ -63,7 +63,10 @@ int main() {
 
 
     
-
+    Move B2(2,1);
+    State s = index_to_state(11809708718);
+    apply_move(&s, &B2);
+    std::cout << state_to_index(&s) << std::endl;
 
 
 
@@ -104,9 +107,11 @@ int main() {
     State solved;
     
     found[state_to_index(&solved)] = 0;
-    long int states_added(1);
+    size_t states_added(1);
     int depth(0);
-    long counter(0);
+    size_t counter(0);
+    size_t ten_million = 10000000;
+    
 
     while (states_added != 0){
         states_added = 0;
@@ -125,13 +130,25 @@ int main() {
 
 
                     apply_move(&s, &m);
+                    size_t index(state_to_index(&s));
+
     
     
-                    if(found[state_to_index(&s)] == 255){
+                    if(found[index] == 255){
     
     
-                        found[state_to_index(&s)] = depth;
+                        found[index] = depth;
                         states_added += 1;
+
+                        if(index == 11812613484){
+                            std::cout << "found from " << i << " with move :" << m.face << " " << m.mod  << std::endl;
+                        }
+                        else if(index == 11809708717){
+                            std::cout << "found " << m.face << " " << m.mod  << std::endl;
+                        }
+                        else if(index == 12105214920){
+                            std::cout << "found hte before L move  " << m.face << " " << m.mod  << std::endl;
+                        }
     
                     }
                     apply_inverse(&s, &m);
@@ -139,7 +156,7 @@ int main() {
 
 
             }
-            if(states_added > counter*10000000){
+            if(states_added / ten_million > counter){
                 counter += 1;
                 std::cout << ".";
             }
@@ -259,18 +276,18 @@ void writeDistancesToFile(const std::vector<uint8_t>& distances, const std::stri
         return;
     }
     
-    // Process groups of 4 elements at a time
-    for (size_t i = 0; i < distances.size(); i += 4) {
+    // Process groups of 2elements at a time
+    for (size_t i = 0; i < distances.size(); i += 2) {
         uint8_t byte = 0;
         
-        // Pack up to 4 elements into a single byte (2 bits each)
-        for (size_t j = 0; j < 4 && (i + j) < distances.size(); ++j) {
-            // Calculate distance % 4 (only need 2 bits)
-            uint8_t value = distances[i + j] % 4;
+        // Pack up to 2 elements into a single byte (4 bits each)
+        for (size_t j = 0; j < 2 && (i + j) < distances.size(); ++j) {
+            // Calculate distance % 16 (only need 4 bits)
+            uint8_t value = distances[i + j] % 16;
             
             // Shift to the right position and insert into the byte
             // j=0: bits 0-1, j=1: bits 2-3, j=2: bits 4-5, j=3: bits 6-7
-            byte |= (value << (j * 2));
+            byte |= (value << (j * 4));
         }
         
         // Write the byte to the file
