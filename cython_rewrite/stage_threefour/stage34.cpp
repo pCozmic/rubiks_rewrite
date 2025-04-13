@@ -85,6 +85,8 @@ int main() {
             
     }
 
+    std::cout << moves.size() << std::endl;
+
     try {
         found.resize(size, 255); // *12 because the last factor isnt really 24
 
@@ -156,7 +158,7 @@ int main() {
 
     std::cout << "didnt find anything new at depth" << static_cast<int>(depth)  << std::endl;
 
-    //writeDistancesToFile(found, "stageCPEPM");
+    writeDistancesToFile(found, "stage34");
 
 
     return 0;

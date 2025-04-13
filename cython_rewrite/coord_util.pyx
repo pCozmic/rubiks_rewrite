@@ -182,7 +182,13 @@ cdef long long int get_CPEPM_coord(RCube r):
     return epm * MAX_CP + cp
 cdef long long int get_THREEFOUR_coord(RCube r):
 
-    return get_EPM_coord(r) * MAX_CP * MAX_MSPHALF + r.get_coord(Coord.CP) * MAX_MSPHALF + get_MSP_coord(r) / 2
+    cdef long long int max_cp = MAX_CP
+    cdef long long int max_msphalf = MAX_MSPHALF
+    cdef long long int epm = get_EPM_coord(r)
+    cdef long long int cp = get_coord(r, Coord.CP)
+    cdef long long int msp = get_MSP_coord(r) // 2
+
+    return epm * max_cp * max_msphalf + cp * max_msphalf + msp
 
 
 cdef int combination_to_index(unsigned char combo[4]):

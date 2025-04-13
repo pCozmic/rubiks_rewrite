@@ -1,3 +1,4 @@
+from random import randint
 from cube import RCube, get_face, get_mod, Face, get_inverse, F,R,B,L,U,D,F2,R2,B2,L2,U2,D2,Fp,Rp,Bp,Lp,Up,Dp, duplicate_cube
 from coord_util import get_coord, Coord, is_ms_good
 
@@ -10,8 +11,10 @@ def read_distance_at_index(filename, index):
     
     try:
         with open(filename, 'rb') as file:
+            
 
             file.seek(byte_index)
+
             byte = file.read(1)
             
             if not byte:
@@ -38,11 +41,13 @@ allowed_moves_cpepm = [R,L,Rp,Lp,F2,B2,D2]
 a = RCube()
 solved_coord_onetwo = get_coord(a, Coord.ONETWO)
 solved_coord_cpepm = get_coord(a, Coord.CPEPM)
+solved_coord_threefour = get_coord(a, Coord.THREEFOUR)
 dist_onetwo = lambda c : read_distance_at_index("stage_onetwo/stage12", get_coord(c, Coord.ONETWO))
 dist_cpepm = lambda c : read_distance_at_index("stage_cpepm/stageCPEPM", get_coord(c, Coord.CPEPM))
-dist_threefour = lambda c : read_distance_at_index("stage_cpepm/stageTHREEFOUR", get_coord(c, Coord.THREEFOUR))
+dist_threefour = lambda c : read_distance_at_index("stage_threefour/stage34", get_coord(c, Coord.THREEFOUR))
 solved_onetwo = lambda c : get_coord(c, Coord.ONETWO) == solved_coord_onetwo
 solved_cpmepm = lambda c : get_coord(c, Coord.CPEPM) == solved_coord_cpepm
+solved_threefour = lambda c : get_coord(c, Coord.THREEFOUR) == solved_coord_threefour
 
 inv = lambda m, n : get_face(n) == get_face(m) and (get_mod(m) == get_mod(get_inverse(m)))
 
@@ -50,35 +55,55 @@ def search(cube, dist, solved, allowed_moves):
     counter = 0
     c = duplicate_cube(cube)
     solution = []
-    found  = False
-    while not found:
+    found  = True
+    while found:
+
+        found = False
         
         before_dist = dist(c)
-        for m in allowed_moves:
-            
+
+        possible_paths = []
+        for i, m in enumerate(allowed_moves):
+
             c.apply_move(m)
             after_dist = dist(c)
 
-            
 
             if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == 3):
-                
-                solution.append(m)
-                
-                if solved(c):
-                    #print([move_names[get_mod(mv)][get_face(mv)] for mv in solution])
-                    #print(counter)
-                    return solution
-                break
+                possible_paths.append(m)
             c.apply_move(get_inverse(m))
+
+        
+        print("possible paths: ", possible_paths)
+        if len(possible_paths) == 0:
+            print(c)
+            print(get_coord(c, Coord.THREEFOUR))
+            for m in allowed_moves:
+                c.apply_move(m)
+                after_dist = dist(c)
+                print(before_dist, after_dist)
+                c.apply_move(get_inverse(m))
+
+        m = possible_paths[randint(0, len(possible_paths)-1)]
+        c.apply_move(m)
+   
+        solution.append(m)
+        found = True
+        print(move_names[get_mod(m)][get_face(m)])
+        
+        if solved(c):
+            #print([move_names[get_mod(mv)][get_face(mv)] for mv in solution])
+            #print(counter)
+            return solution        
 
     
         
-a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D)
+a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D,L2)
 ms = search(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo)
 print(ms)
 a.apply_moves(*ms)
-print(ida_star(a))
+ms = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm)
+print(ms)
 
 """
 for i in range(20):
