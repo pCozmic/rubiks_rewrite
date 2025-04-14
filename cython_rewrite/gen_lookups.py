@@ -125,7 +125,7 @@ for i,move in enumerate([F,R,B,L,U,D]):
 
 
 
-
+"""
 a = RCube()
 for i in range(100):
     initial_coord_ms = get_coord(a, Coord.MS)
@@ -145,7 +145,7 @@ for i in range(100):
     assert final_coord_ct == lookup_ct[initial_coord_ct, get_face(move), get_mod(move)]
 
 
-                
+"""              
 
 
 

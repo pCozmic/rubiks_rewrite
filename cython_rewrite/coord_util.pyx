@@ -6,7 +6,32 @@ cdef int MAX_CT = 2187
 cdef int MAX_EF = 2048
 cdef int MAX_CP = 40320
 cdef int MAX_MSPHALF = 12
+cdef int MAX_MSP = 24
 from libc.stdint cimport int64_t
+
+msp_expand_even = []
+msp_expand_odd = []
+msp_reduce_even = []
+msp_reduce_odd = []
+
+ind = 0
+for msp in range(MAX_MSP):
+
+    msp_reduce_even.append(ind)
+    if get_permutation_parity(msp,4) == 0:
+        msp_expand_even.append(msp)
+        ind += 1
+    
+    
+
+ind = 0
+for msp in range(MAX_MSP):
+
+    msp_reduce_odd.append(ind)
+    if get_permutation_parity(msp,4) == 1:
+        msp_expand_odd.append(msp)
+        ind += 1
+    
 
 
 cpdef long long int get_coord(RCube r, Coord c):
@@ -186,7 +211,13 @@ cdef long long int get_THREEFOUR_coord(RCube r):
     cdef long long int max_msphalf = MAX_MSPHALF
     cdef long long int epm = get_EPM_coord(r)
     cdef long long int cp = get_coord(r, Coord.CP)
-    cdef long long int msp = get_MSP_coord(r) // 2
+    cdef long long int msp = get_MSP_coord(r)
+
+    if get_permutation_parity(cp, 8) == get_permutation_parity(epm, 8):
+        msp = msp_reduce_even[msp]
+    else:
+        msp = msp_reduce_odd[msp]
+    
 
     return epm * max_cp * max_msphalf + cp * max_msphalf + msp
 
@@ -314,3 +345,20 @@ cdef unsigned int rank_permutation_7(const  unsigned char[7] perm):
         rank += smaller * fact
     
     return rank
+
+cpdef int get_permutation_parity(unsigned short coord, int n):
+    cdef unsigned long long sum_digits = 0
+    cdef unsigned short temp_coord = coord
+    cdef unsigned short digit = 0
+    if (n <= 1):
+        return 0
+
+    
+    for i in range(n):
+        digit = temp_coord % (i + 1)
+        sum_digits += digit
+        temp_coord /= (i + 1)
+        if temp_coord == 0:
+            break
+    
+    return sum_digits % 2

@@ -83,7 +83,7 @@ solved_threefour = lambda c : get_coord(c, Coord.THREEFOUR) == solved_coord_thre
 
 inv = lambda m, n : get_face(n) == get_face(m) and (get_mod(m) == get_mod(get_inverse(m)))
 
-def search(cube, dist, solved, allowed_moves):
+def search(cube, dist, solved, allowed_moves, MAX):
     counter = 0
     c = duplicate_cube(cube)
     solution = []
@@ -101,44 +101,56 @@ def search(cube, dist, solved, allowed_moves):
             after_dist = dist(c)
 
 
-            if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == 3):
+            if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == MAX):
                 possible_paths.append(m)
             c.apply_move(get_inverse(m))
 
         
-        print("possible paths: ", possible_paths)
+        #print("possible paths: ", possible_paths)
         if len(possible_paths) == 0:
             print(c)
             print(get_coord(c, Coord.THREEFOUR))
             for m in allowed_moves:
                 c.apply_move(m)
                 after_dist = dist(c)
-                print(before_dist, after_dist)
+                #print(before_dist, after_dist)
                 c.apply_move(get_inverse(m))
             return solution
 
         m = possible_paths[randint(0, len(possible_paths)-1)]
         c.apply_move(m)
+        #print(before_dist)
    
         solution.append(m)
         found = True
-        print(move_names[get_mod(m)][get_face(m)])
+        #print(move_names[get_mod(m)][get_face(m)])
         
         if solved(c):
             #print([move_names[get_mod(mv)][get_face(mv)] for mv in solution])
             #print(counter)
             return solution        
 
-    
-        
-a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D,L2)
-ms = search(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo)
-print(ms)
-#a.apply_moves(*ms)
-#print(dist_threefour(a))
-#ms = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm)
-#print(ms)
 
+print_moves = lambda moves: print([move_names[get_mod(mv)][get_face(mv)] for mv in moves])
+
+for i in range(100):
+    total_length = 0
+    a = RCube()
+    a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D,L2)
+    ms = search(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo,3)
+    a.apply_moves(*ms)
+    total_length += len(ms)
+    #print_moves(ms)
+    ms = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm,15)
+    a.apply_moves(*ms)
+    #print_moves(ms)
+    total_length += len(ms)
+    print(total_length)
+
+
+
+
+"""
 a.apply_moves(D,F,Rp,B,Lp,F,B,L,Dp,B,R,B)
 print(solved_onetwo(a))
 
@@ -161,6 +173,7 @@ print(dist_threefour(a))
 print(get_coord(a, Coord.THREEFOUR))
 
 print("done")
+"""
 
 """
 for i in range(20):
