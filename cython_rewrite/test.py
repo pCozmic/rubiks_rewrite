@@ -76,14 +76,14 @@ solved_coord_cpepm = get_coord(a, Coord.CPEPM)
 solved_coord_threefour = get_coord(a, Coord.THREEFOUR)
 dist_onetwo = lambda c : read_distance_at_index("stage_onetwo/stage12", get_coord(c, Coord.ONETWO))
 dist_cpepm = lambda c : read_distance_at_index("stage_cpepm/stageCPEPM", get_coord(c, Coord.CPEPM))
-dist_threefour = lambda c : read_distance_at_index_full("stage_threefour/stage34", get_coord(c, Coord.THREEFOUR))
+dist_threefour = lambda c : read_distance_at_index("stage_threefour/stage34", get_coord(c, Coord.THREEFOUR))
 solved_onetwo = lambda c : get_coord(c, Coord.ONETWO) == solved_coord_onetwo
 solved_cpmepm = lambda c : get_coord(c, Coord.CPEPM) == solved_coord_cpepm
 solved_threefour = lambda c : get_coord(c, Coord.THREEFOUR) == solved_coord_threefour
 
 inv = lambda m, n : get_face(n) == get_face(m) and (get_mod(m) == get_mod(get_inverse(m)))
 
-def search(cube, dist, solved, allowed_moves, MAX):
+def search(cube, dist, solved, allowed_moves):
     counter = 0
     c = duplicate_cube(cube)
     solution = []
@@ -101,7 +101,7 @@ def search(cube, dist, solved, allowed_moves, MAX):
             after_dist = dist(c)
 
 
-            if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == MAX):
+            if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == 3):
                 possible_paths.append(m)
             c.apply_move(get_inverse(m))
 
@@ -130,22 +130,78 @@ def search(cube, dist, solved, allowed_moves, MAX):
             #print(counter)
             return solution        
 
+def search_suboptimal(cube, dist, solved, allowed_moves, num_suboptimal_moves):
+    counter = 0
+    c = duplicate_cube(cube)
+    solution = []
+    found  = True
+    while found:
+
+        found = False
+        
+        before_dist = dist(c)
+
+        possible_paths = []
+        possible_suboptimal_paths = []
+        for i, m in enumerate(allowed_moves):
+
+            c.apply_move(m)
+            after_dist = dist(c)
+
+
+            if before_dist == after_dist + 1  or (before_dist == 0 and after_dist == 3):
+                possible_paths.append(m)
+            
+            if before_dist + 1 == after_dist:
+                possible_suboptimal_paths.append(m)
+
+            c.apply_move(get_inverse(m))
+        m = None
+        r = randint(0, len(possible_paths) + len(possible_suboptimal_paths) -1)
+        if r >= len(possible_paths) and counter < num_suboptimal_moves:
+            m = possible_suboptimal_paths[r - len(possible_paths)]
+            counter += 1
+        else:
+            m = possible_paths[randint(0, len(possible_paths)-1)]
+        c.apply_move(m)
+        #print(before_dist)
+   
+        solution.append(m)
+        found = True
+        #print(move_names[get_mod(m)][get_face(m)])
+        
+        if solved(c):
+            #print([move_names[get_mod(mv)][get_face(mv)] for mv in solution])
+            #print(counter)
+            return solution        
+
 
 print_moves = lambda moves: print([move_names[get_mod(mv)][get_face(mv)] for mv in moves])
-
+best_moves = []
+best_moves_len = 1000
 for i in range(100):
     total_length = 0
     a = RCube()
     a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D,L2)
-    ms = search(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo,3)
-    a.apply_moves(*ms)
-    total_length += len(ms)
+    ms1 = search_suboptimal(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo, 2)
+    a.apply_moves(*ms1)
+    total_length += sum([2 if get_mod(move) == 1 else 1 for move in ms1])
+
     #print_moves(ms)
-    ms = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm,15)
-    a.apply_moves(*ms)
+    ms2 = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm)
+    a.apply_moves(*ms2)
     #print_moves(ms)
-    total_length += len(ms)
-    print(total_length)
+    total_length += sum([2 if get_mod(move) == 1 else 1 for move in ms2])
+    if total_length < best_moves_len:
+        best_moves_len = total_length
+        print(total_length)
+        best_moves = ms1 + ms2
+
+print_moves(best_moves)
+    
+        
+   
+
 
 
 
