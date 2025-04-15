@@ -320,7 +320,7 @@ cdef class RCube:
 
 
 
-        s_res = " "
+        s_res = ""
 
         for i in range(3):
             s_res += "    "
@@ -343,7 +343,7 @@ cdef class RCube:
             s_res += "\n"
 
         print([self.edge_flip[i] for i in range(12)])
-        #return s_res
+        return s_res
 
 
 

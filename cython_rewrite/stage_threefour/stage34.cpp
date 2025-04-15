@@ -140,42 +140,6 @@ int main() {
     }
 
 
-    //there is a big mistake in index->state and inverse. seems like itos(stoi(x)) = id
-    //but the inverse does not hold
-    //this suggests that in the larger state space we have a problem
-
-    /*
-    std::cout << "checking bijection" << std::endl;
-    for(size_t i = 0; i < size; i ++){
-        State current = index_to_state(i);
-        if(i != state_to_index(&current)){
-            std::cout << "error at " << i << "   " << state_to_index(&current) << std::endl;
-            return 1;
-        }
-
-    
-    }
-        
-    std::cout << "checking bijection backwards" << std::endl;
-    for(unsigned short e = 0; e < MAX_EPM; e ++){
-        for(unsigned short c = 0; c < MAX_CP; c ++){
-            for(unsigned short m = 0; m < MAX_MSP; m ++){
-                State current = State(e, c, m);
-                State new_ = index_to_state(state_to_index(&current));
-                if(current.cp != new_.cp || current.epm != new_.epm || current.msp != new_.msp){
-                    std::cout << "error at " << e << " " << c << " " << m  << std::endl;
-                    std::cout << "index : " << state_to_index(&current) << std::endl;
-
-                    std::cout << "got " << new_.epm << " " << new_.cp << " " << new_.msp << std::endl;
-                    return 1;
-                }
-            }
-        }
-    }
-        */
-    
-    
-
     State solved;
     found[state_to_index(&solved)] = 0;
     size_t states_added(1);
