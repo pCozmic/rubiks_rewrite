@@ -270,7 +270,7 @@ cdef class RCube:
 
     def __repr__(self):
 
-        stickers = ["\033[91m\u25A0\033[0m", "\033[92m\u25A0\033[0m", "\033[38;5;208m\u25A0\033[0m", "\033[94m\u25A0\033[0m", "\033[93m\u25A0\033[0m", "\033[97m\u25A0\033[0m"]
+        stickers = ["\033[91m\u25AA\033[0m", "\033[92m\u25AA\033[0m", "\033[38;5;208m\u25AA\033[0m", "\033[94m\u25AA\033[0m", "\033[93m\u25AA\033[0m", "\033[97m\u25AA\033[0m"]
 
 
         edge_colors = [[Face.FRONT,Face.UP ],
@@ -293,57 +293,78 @@ cdef class RCube:
                             [3,1,2],[1,1,0],[1,1,2],[3,1,0],
                             [0,2,1],[1,2,1],[2,2,1],[3,2,1]]
 
-        b = [(str(stickers[e[0]]) + str(stickers[e[1]])) for e in edge_colors]
-        edge_perm_list = [self.edge_perm[i] for i in range(12)]
-
-        res = [[[" "]*3 for i in range(3)] for j in range(6)]
-
-        for i in range(12):
-
-            ind1, ind2 = edge_positions1[i], edge_positions2[i]
-            j = self.edge_perm[i]
 
 
-            a = (4 in edge_colors[j] or 5 in edge_colors[j])
-            b = (0 in edge_colors[j] or 2 in edge_colors[j])
-
-            if a and 1:
-
-
-                if not self.edge_flip[i]:
-                    ind1,ind2 = ind2,ind1
-
-            
-            res[ind1[0]][ind1[1]][ind1[2]] = stickers[edge_colors[self.edge_perm[i]][0]]
-            res[ind2[0]][ind2[1]][ind2[2]] = stickers[edge_colors[self.edge_perm[i]][1]]
+        corner_colors = [[Face.LEFT, Face.FRONT, Face.UP],
+                         [Face.RIGHT, Face.UP, Face.FRONT],
+                         [Face.RIGHT, Face.BACK, Face.UP],
+                         [Face.LEFT, Face.UP, Face.BACK],
+                         [Face.LEFT, Face.DOWN, Face.FRONT],
+                         [Face.RIGHT, Face.FRONT, Face.DOWN],
+                         [Face.RIGHT, Face.DOWN, Face.BACK],
+                         [Face.LEFT, Face.BACK, Face.DOWN]]
 
 
+        corner_positions_str = ["302 000 420", "100 422 002", "102 200 402", "300 400 202",
+                            "322 500 020", "120 022 502", "122 522 220", "320 222 520" ]
+
+        corner_positions = []
+        for pos in corner_positions_str:
+            curr_pos = []
+            for facelet in pos.split(" "):
+                curr_pos.append([int(ch)  for ch in list(facelet) ])
+            corner_positions.append(curr_pos)
+
+        #place the corners
+        a = [[[" " for k in range(3)] for j in range(3)] for i in range(6)]
+        sres = ""
 
 
-        s_res = ""
+        #process the corners
+        print(corner_positions)
+        for l in range(8):
 
-        for i in range(3):
-            s_res += "    "
-            for j in range(3):
-                s_res += str(res[4][i][j])
-            s_res += "\n"
+            twist = self.corner_twist[l]
+            ind = corner_positions[l]
+
+            for i in range(3):
+
+                j = (i + twist)%3
+
+                a[ind[i][0]][ind[i][1]][ind[i][2]] = stickers[corner_colors[self.corner_perm[l]][j]]
+
+
 
         
-        for i in range(3):
-            for f in range(4):
-                for j in range(3):
-                    s_res += str(res[(f+3)%4][i][j])
-                s_res += " "
-            s_res += "\n"
+
 
         for i in range(3):
-            s_res += "    "
+            sres += "   "
+            
             for j in range(3):
-                s_res += str(res[5][i][j])
-            s_res += "\n"
+                sres += a[4][i][j]
+            sres += "\n"
 
-        print([self.edge_flip[i] for i in range(12)])
-        return s_res
+        for i in range(3):
+            for face in range(4):
+                for j in range(3):
+                    sres += a[(face+3)%4][i][j]
+            sres += "\n"
+
+        
+            
+        for i in range(3):
+            sres += "   "
+            
+            for j in range(3):
+                sres += a[5][i][j]
+            sres += "\n"
+
+            
+
+        
+
+
 
 
 
@@ -352,7 +373,7 @@ cdef class RCube:
         edge_perm_list = [self.edge_perm[i] for i in range(12)]
         corner_perm_list = [self.corner_perm[i] for i in range(8)]
         corner_twist_list = [self.corner_twist[i] for i in range(8)]
-        return f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
+        return sres#f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
     
     def __eq__(self, other):
         for i in range(12):
