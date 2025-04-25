@@ -24,3 +24,4 @@ cdef unsigned int rank_permutation_7(const unsigned char[7] perm)
 cdef unsigned int rank_permutation_4(const unsigned char[4] perm)
 
 
+
