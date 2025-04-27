@@ -153,7 +153,7 @@ def solve(scramble):
         total_length += sum([2 if get_mod(move) == 1 else 1 for move in ms1])
 
         #print_moves(ms)
-        ms2 = []#search(a, dist_threefour, solved_threefour, allowed_moves_cpepm)
+        ms2 = search(a, dist_threefour, solved_threefour, allowed_moves_cpepm)
         a.apply_moves(*ms2)
         #print_moves(ms)
         total_length += sum([2 if get_mod(move) == 1 else 1 for move in ms2])
@@ -166,5 +166,6 @@ def solve(scramble):
     
         
 
-
-# a.apply_moves(Rp, U2, B, Lp, F, Up, B, D, F, U, Dp, L, D2, Fp, R, Bp, D, Fp, Up, Bp, U, Dp)
+a = RCube()
+a.apply_moves(Rp, U2, B, Lp, F, Up, B, D, F, U, Dp, L, D2, Fp, R, Bp, D, Fp, Up, Bp, U, Dp)
+print(solve(a))
