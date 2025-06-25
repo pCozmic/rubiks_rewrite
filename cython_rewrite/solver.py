@@ -140,15 +140,14 @@ def search_suboptimal(cube, dist, solved, allowed_moves, num_suboptimal_moves):
 
 #preliminary version that just solves a scramble
 #returns a move sequence
-def solve(scramble):
+def solve(scramble, m, t):
 
     best_moves = []
     best_moves_len = 1000
-    for i in range(100):
+    for i in range(t):
         total_length = 0
-        a = RCube()
-        a.apply_moves(U,R,B,F,D2,L,U,D2,R,F,D,L2)
-        ms1 = search_suboptimal(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo, 2)
+        a = duplicate_cube(scramble)
+        ms1 = search_suboptimal(a, dist_onetwo, solved_onetwo, allowed_moves_onetwo, m)
         a.apply_moves(*ms1)
         total_length += sum([2 if get_mod(move) == 1 else 1 for move in ms1])
 
@@ -168,4 +167,7 @@ def solve(scramble):
 
 a = RCube()
 a.apply_moves(Rp, U2, B, Lp, F, Up, B, D, F, U, Dp, L, D2, Fp, R, Bp, D, Fp, Up, Bp, U, Dp)
+
+for m in range(1,10):
+    print(solve(a, m, 4**m))
 print(solve(a))
