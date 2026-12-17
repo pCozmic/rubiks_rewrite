@@ -39,6 +39,7 @@ Stage 1-2 can be thought of as forgetting certain properties of the cube (ie rel
 - edge flip
 - corner twist
 - adequate edges in the middle slice
+
 So that "forgetting" in this context involves the relabelling:
 - each edge  whose home slice is not the middle slice is indistinguishable, apart from their flip
 - each corner is indistinguishable apart from their twist
