@@ -92,8 +92,8 @@ def solve(scramble):
     
         
 if __name__ == "__main__":
-    solved_cube = RCube()
-    solved_cube.apply_moves(Rp, U2, B, Lp, F, Up, B, D, F, U, Dp, L, D2, Fp, R, Bp, D, Fp, Up, Bp, U, Dp)
-    print(move_names_sequence(solve(solved_cube)))
+    scrambled = RCube()
+    scrambled.apply_moves(Rp, U2, B, Lp, F, Up, B, D, F, U, Dp, L, D2, Fp, R, Bp, D, Fp, Up, Bp, U, Dp)
+    print(move_names_sequence(solve(scrambled)))
 
 
