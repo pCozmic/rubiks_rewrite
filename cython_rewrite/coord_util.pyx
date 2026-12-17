@@ -60,17 +60,6 @@ cpdef long long int get_coord(RCube r, Coord c):
     elif c == Coord.THREEFOUR:
         return get_THREEFOUR_coord(r)
 
-#todo remove
-cpdef int is_ms_good(RCube r):
-    if r.edge_perm[0] != 0:
-        return False
-    if r.edge_perm[2] != 2:
-        return False
-    if r.edge_perm[8] != 8:
-        return False
-    if r.edge_perm[10] != 10:
-        return False
-    return True
 
 cdef int get_EF_coord(RCube r):
     cdef int res = 0

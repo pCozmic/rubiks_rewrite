@@ -17,7 +17,6 @@ cpdef enum Coord:
 
 
 cpdef long long int get_coord(RCube r, Coord c)
-cpdef int is_ms_good(RCube r)
 cdef unsigned int rank_permutation_8(const unsigned char[8] perm)
 cdef unsigned int rank_permutation_12(const unsigned char[12] perm)
 cdef unsigned int rank_permutation_7(const unsigned char[7] perm)
