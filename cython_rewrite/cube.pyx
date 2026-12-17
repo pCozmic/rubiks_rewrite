@@ -270,6 +270,8 @@ cdef class RCube:
 
     def __repr__(self):
 
+        """
+
         stickers = ["\033[91m\u25AA\033[0m", "\033[92m\u25AA\033[0m", "\033[38;5;208m\u25AA\033[0m", "\033[94m\u25AA\033[0m", "\033[93m\u25AA\033[0m", "\033[97m\u25AA\033[0m"]
 
 
@@ -293,7 +295,7 @@ cdef class RCube:
                             [3,1,2],[1,1,0],[1,1,2],[3,1,0],
                             [0,2,1],[1,2,1],[2,2,1],[3,2,1]]
 
-        edge_positions_str = ["", "", "", "",
+        edge_positions_str = ["001 421", "101 412", "", "",
                               "", "", "", "",
                               "", "", "", ""]
 
@@ -366,7 +368,7 @@ cdef class RCube:
 
             
 
-        
+        """
 
 
 
@@ -377,9 +379,9 @@ cdef class RCube:
         edge_perm_list = [self.edge_perm[i] for i in range(12)]
         corner_perm_list = [self.corner_perm[i] for i in range(8)]
         corner_twist_list = [self.corner_twist[i] for i in range(8)]
-        return sres#f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
+        return f"RCube(ep={edge_perm_list}, ef={edge_flip_list}, cp={corner_perm_list}, ct={corner_twist_list})"
     
-    def __eq__(self, other):
+    def __eq__(self, RCube other):
         for i in range(12):
             if self.edge_perm[i] != other.edge_perm[i]:
                 return False
