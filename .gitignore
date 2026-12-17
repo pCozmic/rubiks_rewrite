@@ -26,3 +26,7 @@ cython_rewrite/stage_threefour/stage34
 cython_rewrite/stage_threefour_composed/cp_lookup
 cython_rewrite/stage_threefour_composed/ep_lookup
 cython_rewrite/stage_threefour_composed/epm_lookup
+cython_rewrite/msp_lookup
+cython_rewrite/stage_threefour/epm_lookup
+cython_rewrite/ep_lookup
+cython_rewrite/cp_lookup
