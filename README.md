@@ -1,5 +1,12 @@
 # A Rubik's cube solving robot with a custom two stage solver
 
+
+
+https://github.com/user-attachments/assets/8fc84d99-c8b9-4022-b2d2-d7caa0d03380
+
+An earlier Arduino version of the robot solving the cube
+
+
 ## TL;DR
 Code for a robot that solves the Rubik's cube without turning the top face, and returns generally short solutions quickly on a Raspberry Pi. The actual robot was built using 5 stepper motors and 3D printed parts modelled in FreeCad.
 
