@@ -61,7 +61,7 @@ def exec_move(move):
 
 
     #set dir pin (take into account the wiring)
-    if mod == 0:
+    if mod == 0 or mod == 1:
         dir = 0
     if mod == 2:
         dir = 1
