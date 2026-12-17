@@ -6,7 +6,7 @@ from cube import RCube, moves_flat, duplicate_cube, get_inverse, get_face, get_m
 import numpy as np
 from random import randint
 
-MAX_MS, MAX_CT, MAX_EF, MAX_CP, MAX_EP, MAX_MSP, MAX_EP = 495, 2187, 2048, 40320, 40320, 24
+MAX_MS, MAX_CT, MAX_EF, MAX_CP, MAX_EP, MAX_MSP = 495, 2187, 2048, 40320, 40320, 24
 
 def gen_lookup(moves, coord_id, lookup):
 
